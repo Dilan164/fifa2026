@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIFA World Cup 2026 — Match Centre</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --navy:    #020F2A;
+  --navy2:   #071630;
+  --navy3:   #0d2044;
+  --card:    #091425;
+  --border:  #1a2e50;
+  --border2: #243a5e;
+  --gold:    #C9A84C;
+  --gold2:   #E8C96E;
+  --white:   #FFFFFF;
+  --grey:    #6b7fa3;
+  --grey2:   #3a4f72;
+  --red:     #E3002B;
+  --green:   #00C851;
+  --text:    #d0ddf0;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--navy);
+  min-height: 100vh;
+  color: var(--white);
+  padding: 0;
+}
+
+/* ── TOP HEADER BAR ── */
+.top-bar {
+  background: linear-gradient(180deg, #000d20 0%, #020F2A 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+}
+.logo-area { display: flex; align-items: center; gap: 14px; }
+.logo-img { height: 44px; width: auto; }
+.logo-divider { width: 1px; height: 32px; background: var(--border2); }
+.logo-text { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--grey); }
+.top-bar-right { display: flex; align-items: center; gap: 16px; }
+.live-badge {
+  display: flex; align-items: center; gap: 5px;
+  background: rgba(227,0,43,.15); border: 1px solid rgba(227,0,43,.4);
+  padding: 4px 10px; border-radius: 4px;
+  font-size: 10px; font-weight: 800; letter-spacing: .1em;
+  color: var(--red); text-transform: uppercase;
+}
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); animation: pulse 1.2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+.date-txt { font-size: 11px; color: var(--grey); font-weight: 500; }
+
+/* ── SUB HEADER ── */
+.sub-bar {
+  background: var(--navy2);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+}
+.sub-title { font-size: 13px; font-weight: 700; color: var(--text); letter-spacing: .04em; }
+.sub-stage { font-size: 11px; color: var(--gold); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+
+/* ── MAIN WRAP ── */
+.wrap { max-width: 1280px; margin: 0 auto; padding: 20px 24px; }
+
+/* ── DAY TABS ── */
+.tabs-wrap {
+  display: flex; gap: 2px; margin-bottom: 20px;
+  background: var(--navy2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 4px; overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs-wrap::-webkit-scrollbar { display: none; }
+.tab-btn {
+  flex: 1; min-width: 90px; padding: 8px 12px; border-radius: 6px;
+  border: none; background: transparent; color: var(--grey);
+  font-size: 11px; font-weight: 700; cursor: pointer;
+  white-space: nowrap; transition: all .15s; font-family: inherit;
+  text-align: center; letter-spacing: .04em;
+}
+.tab-btn:hover { background: var(--navy3); color: var(--text); }
+.tab-btn.active { background: var(--gold); color: #000; }
+.tab-btn .tab-day { font-size: 13px; font-weight: 800; display: block; }
+.tab-btn .tab-date { font-size: 9px; font-weight: 600; display: block; margin-top: 1px; opacity: .7; }
+.tab-btn.today-tab .tab-day { }
+.tab-btn.today-tab.active { background: var(--green); color: #000; }
+
+/* ── DAY PANEL ── */
+.day-panel { display: none; }
+.day-panel.active { display: block; }
+
+/* ── SECTION HEADING ── */
+.sec-head {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 12px; margin-top: 4px;
+}
+.sec-line { flex: 1; height: 1px; background: var(--border); }
+.sec-label {
+  font-size: 10px; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--grey);
+  white-space: nowrap;
+}
+
+/* ── EARLIER SCORES ── */
+.scores-row {
+  display: flex; gap: 8px; margin-bottom: 20px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.scores-row::-webkit-scrollbar { display: none; }
+.sc {
+  flex-shrink: 0; background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 12px; text-align: center; min-width: 90px;
+}
+.sc-grp { font-size: 8px; font-weight: 700; letter-spacing: .1em; color: var(--gold); text-transform: uppercase; margin-bottom: 5px; }
+.sc-teams { display: flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 5px; }
+.sc-flag { width: 20px; height: 14px; border-radius: 2px; object-fit: cover; }
+.sc-abbr { font-size: 8px; font-weight: 700; color: var(--grey); }
+.sc-score { font-size: 16px; font-weight: 900; color: var(--white); letter-spacing: .05em; }
+.sc-status { font-size: 8px; color: var(--green); font-weight: 700; margin-top: 3px; letter-spacing: .05em; }
+
+/* ── CARD GRID ── */
+.card-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 10px; }
+
+/* ── MATCH CARD ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: border-color .2s, transform .1s;
+}
+.card:hover { border-color: var(--border2); transform: translateY(-1px); }
+
+/* Card top accent bar */
+.card-accent { height: 3px; width: 100%; }
+.acc-gold   { background: linear-gradient(90deg, var(--gold), var(--gold2)); }
+.acc-red    { background: linear-gradient(90deg, #E3002B, #ff4d70); }
+.acc-blue   { background: linear-gradient(90deg, #0066cc, #00aaff); }
+.acc-green  { background: linear-gradient(90deg, #00874a, #00C851); }
+.acc-purple { background: linear-gradient(90deg, #6600cc, #aa44ff); }
+.acc-teal   { background: linear-gradient(90deg, #007a6e, #00c4b0); }
+.acc-orange { background: linear-gradient(90deg, #c85a00, #ff8c00); }
+
+.card-body { padding: 14px 16px; }
+
+/* Card header row */
+.card-meta {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.group-badge {
+  font-size: 9px; font-weight: 800; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--gold);
+  background: rgba(201,168,76,.12); border: 1px solid rgba(201,168,76,.25);
+  padding: 3px 8px; border-radius: 4px;
+}
+.kick-time { font-size: 11px; font-weight: 700; color: var(--grey); }
+.kick-time span { color: var(--white); }
+
+/* Teams row */
+.teams-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.team { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 38%; }
+.flag-circle {
+  width: 56px; height: 56px; border-radius: 50%;
+  overflow: hidden; border: 2px solid var(--border2);
+  flex-shrink: 0;
+}
+.flag-circle img { width: 100%; height: 100%; object-fit: cover; }
+.team-name { font-size: 14px; font-weight: 800; text-align: center; color: var(--white); letter-spacing: .02em; }
+.team-record { font-size: 9px; color: var(--grey); font-weight: 600; text-align: center; }
+.match-centre {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0;
+}
+.vs-label { font-size: 11px; font-weight: 900; color: var(--grey2); letter-spacing: .12em; }
+.match-time-chip {
+  font-size: 10px; font-weight: 700; color: var(--gold);
+  background: rgba(201,168,76,.1); border: 1px solid rgba(201,168,76,.2);
+  padding: 3px 8px; border-radius: 4px;
+}
+
+/* Divider */
+.card-divider { height: 1px; background: var(--border); margin: 0 0 12px; }
+
+/* Probability section */
+.prob-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.prob-label { font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
+.prob-nums { display: flex; gap: 16px; }
+.prob-num { font-size: 11px; font-weight: 800; }
+.prob-track {
+  height: 4px; border-radius: 2px; display: flex; gap: 2px;
+  overflow: hidden; margin-bottom: 14px;
+  background: var(--navy3);
+}
+.ps { border-radius: 2px; transition: width .5s ease; }
+
+/* Venue + star row */
+.card-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+.venue-row { display: flex; align-items: center; gap: 5px; }
+.venue-icon { font-size: 10px; }
+.venue-txt { font-size: 10px; color: var(--grey); font-weight: 500; }
+.star-row { display: flex; align-items: center; gap: 6px; }
+.star-icon { font-size: 10px; }
+.star-txt { font-size: 10px; font-weight: 700; color: var(--gold2); }
+.stat-chips { display: flex; gap: 5px; flex-wrap: wrap; }
+.stat-chip {
+  font-size: 9px; font-weight: 700; padding: 2px 7px;
+  border-radius: 3px; background: var(--navy3);
+  border: 1px solid var(--border); color: var(--grey);
+}
+
+/* ── CHART SECTION ── */
+.chart-wrap {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 18px 20px; margin-bottom: 10px;
+}
+.chart-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.chart-title { font-size: 13px; font-weight: 800; color: var(--white); }
+.chart-legend { display: flex; gap: 14px; }
+.leg-item { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--grey); font-weight: 600; }
+.leg-sq { width: 8px; height: 8px; border-radius: 2px; }
+
+/* ── KEY SECTION ── */
+.key-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+.key-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; padding: 12px; text-align: center;
+}
+.key-icon { font-size: 18px; margin-bottom: 6px; }
+.key-title { font-size: 11px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.key-sub { font-size: 9px; color: var(--grey); }
+
+/* ── KNOCKOUT PLACEHOLDER ── */
+.ko-banner {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 36px 24px; text-align: center; margin-bottom: 12px;
+}
+.ko-trophy { font-size: 40px; margin-bottom: 12px; }
+.ko-title { font-size: 20px; font-weight: 900; color: var(--gold); margin-bottom: 8px; letter-spacing: .04em; }
+.ko-sub { font-size: 12px; color: var(--grey); line-height: 1.7; }
+.ko-badge {
+  display: inline-block; margin-top: 14px;
+  background: rgba(201,168,76,.12); border: 1px solid rgba(201,168,76,.3);
+  color: var(--gold); font-size: 11px; font-weight: 700;
+  padding: 6px 16px; border-radius: 20px; letter-spacing: .06em;
+}
+.ko-card-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.ko-card {
+  background: var(--card); border: 1px solid var(--border);
+  border: 1px dashed var(--border2);
+  border-radius: 10px; padding: 16px; text-align: center;
+}
+.ko-card-label { font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
+.ko-teams { display: flex; align-items: center; justify-content: space-around; }
+.ko-team-ph {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: var(--navy3); border: 1px dashed var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 8px; font-weight: 700; color: var(--grey2);
+  text-align: center; line-height: 1.3;
+}
+.ko-vs { font-size: 11px; font-weight: 900; color: var(--grey2); }
+
+/* ── LIVE TICKER ── */
+.ticker-bar {
+  background: rgba(0,0,0,.5); border-bottom: 1px solid var(--border);
+  height: 36px; overflow: hidden; position: relative;
+  display: flex; align-items: center;
+}
+.ticker-label {
+  flex-shrink: 0; background: var(--red); color: #fff;
+  font-size: 9px; font-weight: 800; letter-spacing: .12em;
+  padding: 0 14px; height: 100%; display: flex; align-items: center;
+  text-transform: uppercase; white-space: nowrap; z-index: 2;
+}
+.ticker-track { overflow: hidden; flex: 1; }
+.ticker-inner {
+  display: flex; white-space: nowrap;
+  animation: ticker-scroll 35s linear infinite;
+}
+.ticker-item {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 0 22px; font-size: 11px; font-weight: 600; color: var(--text);
+  border-right: 1px solid var(--border); height: 36px; flex-shrink: 0;
+}
+.ticker-item .t-flag { width: 18px; height: 12px; border-radius: 1px; object-fit: cover; }
+.ticker-item .t-score { font-weight: 900; color: var(--white); margin: 0 4px; }
+.ticker-item .t-status { font-size: 9px; color: var(--green); font-weight: 800; letter-spacing: .05em; }
+.ticker-item .t-status.live { color: var(--red); animation: pulse 1.2s infinite; }
+@keyframes ticker-scroll { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+/* ── GROUPS PANEL ── */
+.groups-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+.group-table-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.group-table-head {
+  background: linear-gradient(90deg, var(--navy3), var(--navy2));
+  border-bottom: 1px solid var(--border); padding: 8px 12px;
+  font-size: 10px; font-weight: 800; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--gold);
+}
+.standings-table { width: 100%; border-collapse: collapse; }
+.standings-table th {
+  font-size: 8px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--grey); padding: 5px 6px; text-align: center; border-bottom: 1px solid var(--border);
+}
+.standings-table th:first-child { text-align: left; padding-left: 10px; }
+.standings-table td {
+  font-size: 10px; color: var(--text); padding: 6px 6px; text-align: center;
+  border-bottom: 1px solid rgba(26,46,80,.4);
+}
+.standings-table td:first-child { text-align: left; padding-left: 10px; }
+.standings-table tr:last-child td { border-bottom: none; }
+.standings-table tr.qualify td { color: var(--white); }
+.standings-table tr.qualify td:first-child { border-left: 3px solid var(--green); }
+.standings-table tr.danger td:first-child { border-left: 3px solid var(--red); }
+.std-team { display: flex; align-items: center; gap: 6px; }
+.std-flag { width: 18px; height: 12px; border-radius: 1px; object-fit: cover; }
+.std-name { font-size: 10px; font-weight: 700; }
+.std-pts { font-weight: 900; color: var(--gold) !important; }
+.std-pos { font-size: 9px; font-weight: 800; color: var(--grey); width: 12px; }
+
+/* ── STATS PANEL ── */
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.stats-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.stats-card-head {
+  background: linear-gradient(90deg, var(--navy3), var(--navy2));
+  border-bottom: 1px solid var(--border); padding: 10px 14px;
+  font-size: 11px; font-weight: 800; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--gold);
+}
+.stat-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 14px; border-bottom: 1px solid rgba(26,46,80,.4);
+}
+.stat-row:last-child { border-bottom: none; }
+.stat-rank { font-size: 11px; font-weight: 900; color: var(--grey2); width: 18px; text-align: center; flex-shrink: 0; }
+.stat-rank.r1 { color: #FFD700; }
+.stat-rank.r2 { color: #C0C0C0; }
+.stat-rank.r3 { color: #CD7F32; }
+.stat-pflag { width: 22px; height: 14px; border-radius: 2px; object-fit: cover; flex-shrink: 0; }
+.stat-info { flex: 1; }
+.stat-pname { font-size: 12px; font-weight: 800; color: var(--white); }
+.stat-pcountry { font-size: 9px; color: var(--grey); font-weight: 600; margin-top: 1px; }
+.stat-val { font-size: 24px; font-weight: 900; color: var(--gold); flex-shrink: 0; }
+.stat-bar { height: 2px; background: var(--border); border-radius: 1px; overflow: hidden; margin-top: 3px; }
+.stat-bar-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold2)); border-radius: 1px; }
+
+/* ── CORNER BALL ── */
+.corner-ball {
+  position: fixed; bottom: 24px; right: 24px;
+  font-size: 36px; z-index: 999; pointer-events: none; line-height: 1;
+  animation: ball-bounce 0.9s cubic-bezier(.36,.07,.19,.97) infinite alternate;
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,.6));
+}
+@keyframes ball-bounce {
+  from { transform: translateY(0) rotate(0deg); }
+  to   { transform: translateY(-22px) rotate(200deg); }
+}
+
+/* ── MOBILE RESPONSIVE ── */
+@media (max-width: 768px) {
+  .top-bar { padding: 0 14px; height: 56px; }
+  .date-txt { display: none; }
+  .sub-bar { padding: 0 14px; }
+  .wrap { padding: 14px 12px; }
+  .card-grid { grid-template-columns: 1fr; gap: 8px; }
+  .groups-grid { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: 1fr; }
+  .key-grid { grid-template-columns: 1fr; }
+  .ko-card-grid { grid-template-columns: 1fr; }
+  .tab-btn { min-width: 64px; padding: 6px 8px; font-size: 10px; }
+  .tab-btn .tab-day { font-size: 11px; }
+  .flag-circle { width: 44px; height: 44px; }
+  .team-name { font-size: 12px; }
+  .corner-ball { font-size: 28px; bottom: 14px; right: 14px; }
+}
+@media (max-width: 480px) {
+  .top-bar { height: auto; padding: 10px 12px; flex-wrap: wrap; gap: 8px; }
+  .logo-divider { display: none; }
+  .tabs-wrap { gap: 1px; padding: 3px; }
+  .tab-btn { min-width: 52px; padding: 5px 6px; }
+  .tab-btn .tab-date { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ TOP HEADER ══ -->
+<div class="top-bar">
+  <div class="logo-area">
+    <img class="logo-img"
+      src="https://upload.wikimedia.org/wikipedia/en/c/c4/2026_FIFA_World_Cup_emblem.svg"
+      alt="FIFA World Cup 2026"
+      onerror="this.style.display='none'">
+    <div class="logo-divider"></div>
+    <span class="logo-text">Match Centre</span>
+  </div>
+  <div class="top-bar-right">
+    <div class="live-badge"><span class="live-dot"></span>Live Updates</div>
+    <span class="date-txt">22–28 June 2026 · USA / Canada / Mexico</span>
+  </div>
+</div>
+
+<!-- ══ SUB BAR ══ -->
+<div class="sub-bar">
+  <span class="sub-title">Group Stage · Matchday 2 &amp; 3</span>
+  <span class="sub-stage">⚽ 48 Teams · 104 Matches</span>
+</div>
+
+<!-- ══ LIVE TICKER ══ -->
+<div class="ticker-bar">
+  <div class="ticker-label">⚽ Scores</div>
+  <div class="ticker-track">
+    <div class="ticker-inner" id="tickerInner"></div>
+  </div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div class="wrap">
+
+  <!-- DAY TABS -->
+  <div class="tabs-wrap">
+    <button class="tab-btn today-tab active" onclick="showDay('d22',this)">
+      <span class="tab-day">MON 22</span>
+      <span class="tab-date">Today · MD2</span>
+    </button>
+    <button class="tab-btn" onclick="showDay('d23',this)">
+      <span class="tab-day">TUE 23</span>
+      <span class="tab-date">Jun · MD2</span>
+    </button>
+    <button class="tab-btn" onclick="showDay('d24',this)">
+      <span class="tab-day">WED 24</span>
+      <span class="tab-date">Jun · MD2</span>
+    </button>
+    <button class="tab-btn" onclick="showDay('d25',this)">
+      <span class="tab-day">THU 25</span>
+      <span class="tab-date">Jun · MD2</span>
+    </button>
+    <button class="tab-btn" onclick="showDay('d26',this)">
+      <span class="tab-day">FRI 26</span>
+      <span class="tab-date">Jun · MD3</span>
+    </button>
+    <button class="tab-btn" onclick="showDay('d27',this)">
+      <span class="tab-day">SAT 27</span>
+      <span class="tab-date">Jun · MD3</span>
+    </button>
+    <button class="tab-btn" onclick="showDay('d28',this)">
+      <span class="tab-day">SUN 28</span>
+      <span class="tab-date">Jun · R32 🏆</span>
+    </button>
+    <button class="tab-btn" onclick="showDay('dGroups',this)" style="min-width:80px">
+      <span class="tab-day">📊</span>
+      <span class="tab-date">Standings</span>
+    </button>
+    <button class="tab-btn" onclick="showDay('dStats',this)" style="min-width:80px">
+      <span class="tab-day">⚽</span>
+      <span class="tab-date">Top Scorers</span>
+    </button>
+  </div>
+
+  <!-- ════════════ MON 22 ════════════ -->
+  <div id="d22" class="day-panel active">
+
+    <div class="sec-head">
+      <div class="sec-label">Final Scores</div>
+      <div class="sec-line"></div>
+    </div>
+    <div class="scores-row">
+      <div class="sc">
+        <div class="sc-grp">Group F</div>
+        <div class="sc-teams">
+          <img class="sc-flag" src="https://flagcdn.com/w40/jp.png" alt="JPN">
+          <span class="sc-abbr">JPN</span>
+        </div>
+        <div class="sc-score">4 – 0</div>
+        <div class="sc-teams" style="justify-content:center;margin-top:3px">
+          <span class="sc-abbr">TUN</span>
+          <img class="sc-flag" src="https://flagcdn.com/w40/tn.png" alt="TUN">
+        </div>
+        <div class="sc-status">FT</div>
+      </div>
+      <div class="sc">
+        <div class="sc-grp">Group G</div>
+        <div class="sc-teams">
+          <img class="sc-flag" src="https://flagcdn.com/w40/be.png" alt="BEL">
+          <span class="sc-abbr">BEL</span>
+        </div>
+        <div class="sc-score">0 – 0</div>
+        <div class="sc-teams" style="justify-content:center;margin-top:3px">
+          <span class="sc-abbr">IRN</span>
+          <img class="sc-flag" src="https://flagcdn.com/w40/ir.png" alt="IRN">
+        </div>
+        <div class="sc-status">FT</div>
+      </div>
+      <div class="sc">
+        <div class="sc-grp">Group G</div>
+        <div class="sc-teams">
+          <img class="sc-flag" src="https://flagcdn.com/w40/eg.png" alt="EGY">
+          <span class="sc-abbr">EGY</span>
+        </div>
+        <div class="sc-score">3 – 1</div>
+        <div class="sc-teams" style="justify-content:center;margin-top:3px">
+          <span class="sc-abbr">NZL</span>
+          <img class="sc-flag" src="https://flagcdn.com/w40/nz.png" alt="NZL">
+        </div>
+        <div class="sc-status">FT</div>
+      </div>
+      <div class="sc">
+        <div class="sc-grp">Group H</div>
+        <div class="sc-teams">
+          <img class="sc-flag" src="https://flagcdn.com/w40/es.png" alt="ESP">
+          <span class="sc-abbr">ESP</span>
+        </div>
+        <div class="sc-score">4 – 0</div>
+        <div class="sc-teams" style="justify-content:center;margin-top:3px">
+          <span class="sc-abbr">KSA</span>
+          <img class="sc-flag" src="https://flagcdn.com/w40/sa.png" alt="KSA">
+        </div>
+        <div class="sc-status">FT</div>
+      </div>
+      <div class="sc">
+        <div class="sc-grp">Group H</div>
+        <div class="sc-teams">
+          <img class="sc-flag" src="https://flagcdn.com/w40/uy.png" alt="URU">
+          <span class="sc-abbr">URU</span>
+        </div>
+        <div class="sc-score">1 – 1</div>
+        <div class="sc-teams" style="justify-content:center;margin-top:3px">
+          <span class="sc-abbr">CPV</span>
+          <img class="sc-flag" src="https://flagcdn.com/w40/cv.png" alt="CPV">
+        </div>
+        <div class="sc-status">FT</div>
+      </div>
+    </div>
+
+    <div class="sec-head">
+      <div class="sec-label">Upcoming Fixtures</div>
+      <div class="sec-line"></div>
+    </div>
+
+    <div class="card-grid">
+      <!-- ARG vs AUT -->
+      <div class="card">
+        <div class="card-accent acc-gold"></div>
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="group-badge">Group J</span>
+            <span class="kick-time">KO <span>13:00 ET</span></span>
+          </div>
+          <div class="teams-row">
+            <div class="team">
+              <div class="flag-circle"><img src="https://flagcdn.com/w160/ar.png" alt="Argentina"></div>
+              <div class="team-name">Argentina</div>
+              <div class="team-record">3 pts · 1st</div>
+            </div>
+            <div class="match-centre">
+              <div class="vs-label">VS</div>
+              <div class="match-time-chip">1:00 PM</div>
+            </div>
+            <div class="team">
+              <div class="flag-circle"><img src="https://flagcdn.com/w160/at.png" alt="Austria"></div>
+              <div class="team-name">Austria</div>
+              <div class="team-record">3 pts · 2nd</div>
+            </div>
+          </div>
+          <div class="card-divider"></div>
+          <div class="prob-header">
+            <span class="prob-label">Win Probability</span>
+            <div class="prob-nums">
+              <span class="prob-num" style="color:#C9A84C">ARG 62%</span>
+              <span class="prob-num" style="color:var(--grey2)">D 22%</span>
+              <span class="prob-num" style="color:#6b9fff">AUT 16%</span>
+            </div>
+          </div>
+          <div class="prob-track">
+            <div class="ps" style="width:62%;background:#C9A84C"></div>
+            <div class="ps" style="width:22%;background:var(--navy3)"></div>
+            <div class="ps" style="width:16%;background:#6b9fff"></div>
+          </div>
+          <div class="card-footer">
+            <div class="venue-row">
+              <span class="venue-icon">📍</span>
+              <span class="venue-txt">AT&T Stadium, Dallas</span>
+            </div>
+            <div class="star-row">
+              <span class="star-icon">⭐</span>
+              <span class="star-txt">Messi — hat-trick MD1</span>
+            </div>
+          </div>
+          <div class="stat-chips" style="margin-top:8px">
+            <span class="stat-chip">🟨 ~3 cards</span>
+            <span class="stat-chip">⚠️ ~22 fouls</span>
+            <span class="stat-chip">💧 No heat break</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- FRA vs IRQ -->
+      <div class="card">
+        <div class="card-accent acc-blue"></div>
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="group-badge">Group I</span>
+            <span class="kick-time">KO <span>17:00 ET</span></span>
+          </div>
+          <div class="teams-row">
+            <div class="team">
+              <div class="flag-circle"><img src="https://flagcdn.com/w160/fr.png" alt="France"></div>
+              <div class="team-name">France</div>
+              <div class="team-record">3 pts · 1st</div>
+            </div>
+            <div class="match-centre">
+              <div class="vs-label">VS</div>
+              <div class="match-time-chip">5:00 PM</div>
+            </div>
+            <div class="team">
+              <div class="flag-circle"><img src="https://flagcdn.com/w160/iq.png" alt="Iraq"></div>
+              <div class="team-name">Iraq</div>
+              <div class="team-record">0 pts · 4th</div>
+            </div>
+          </div>
+          <div class="card-divider"></div>
+          <div class="prob-header">
+            <span class="prob-label">Win Probability</span>
+            <div class="prob-nums">
+              <span class="prob-num" style="color:#4da6ff">FRA 75%</span>
+              <span class="prob-num" style="color:var(--grey2)">D 17%</span>
+              <span class="prob-num" style="color:#6b9fff">IRQ 8%</span>
+            </div>
+          </div>
+          <div class="prob-track">
+            <div class="ps" style="width:75%;background:#0077cc"></div>
+            <div class="ps" style="width:17%;background:var(--navy3)"></div>
+            <div class="ps" style="width:8%;background:#4da6ff"></div>
+          </div>
+          <div class="card-footer">
+            <div class="venue-row">
+              <span class="venue-icon">📍</span>
+              <span class="venue-txt">Lincoln Financial, Philadelphia</span>
+            </div>
+            <div class="star-row">
+              <span class="star-icon">⭐</span>
+              <span class="star-txt">Mbappé — 2 goals MD1</span>
+            </div>
+          </div>
+          <div class="stat-chips" style="margin-top:8px">
+            <span class="stat-chip">🟨 ~2 cards</span>
+            <span class="stat-chip">⚠️ ~18 fouls</span>
+            <span class="stat-chip">💧 No heat break</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOR vs SEN -->
+      <div class="card">
+        <div class="card-accent acc-green"></div>
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="group-badge">Group I</span>
+            <span class="kick-time">KO <span>20:00 ET</span></span>
+          </div>
+          <div class="teams-row">
+            <div class="team">
+              <div class="flag-circle"><img src="https://flagcdn.com/w160/no.png" alt="Norway"></div>
+              <div class="team-name">Norway</div>
+              <div class="team-record">3 pts · 1st GD</div>
+            </div>
+            <div class="match-centre">
+              <div class="vs-label">VS</div>
+              <div class="match-time-chip">8:00 PM</div>
+            </div>
+            <div class="team">
+              <div class="flag-circle"><img src="https://flagcdn.com/w160/sn.png" alt="Senegal"></div>
+              <div class="team-name">Senegal</div>
+              <div class="team-record">0 pts · 3rd</div>
+            </div>
+          </div>
+          <div class="card-divider"></div>
+          <div class="prob-header">
+            <span class="prob-label">Win Probability</span>
+            <div class="prob-nums">
+              <span class="prob-num" style="color:#00C851">NOR 48%</span>
+              <span class="prob-num" style="color:var(--grey2)">D 27%</span>
+              <span class="prob-num" style="color:#00a040">SEN 25%</span>
+            </div>
+          </div>
+          <div class="prob-track">
+            <div class="ps" style="width:48%;background:#00874a"></div>
+            <div class="ps" style="width:27%;background:var(--navy3)"></div>
+            <div class="ps" style="width:25%;background:#00C851"></div>
+          </div>
+          <div class="card-footer">
+            <div class="venue-row">
+              <span class="venue-icon">📍</span>
+              <span class="venue-txt">MetLife Stadium, New York/NJ</span>
+            </div>
+            <div class="star-row">
+              <span class="star-icon">⭐</span>
+              <span class="star-txt">Haaland — hat-trick MD1</span>
+            </div>
+          </div>
+          <div class="stat-chips" style="margin-top:8px">
+            <span class="stat-chip">🟨 ~3 cards</span>
+            <span class="stat-chip">⚠️ ~20 fouls</span>
+            <span class="stat-chip">💧 No heat break</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- JOR vs ALG -->
+      <div class="card">
+        <div class="card-accent acc-purple"></div>
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="group-badge">Group J</span>
+            <span class="kick-time">KO <span>23:00 ET</span></span>
+          </div>
+          <div class="teams-row">
+            <div class="team">
+              <div class="flag-circle"><img src="https://flagcdn.com/w160/jo.png" alt="Jordan"></div>
+              <div class="team-name">Jordan</div>
+              <div class="team-record">0 pts · 3rd</div>
+            </div>
+            <div class="match-centre">
+              <div class="vs-label">VS</div>
+              <div class="match-time-chip">11:00 PM</div>
+            </div>
+            <div class="team">
+              <div class="flag-circle"><img src="https://flagcdn.com/w160/dz.png" alt="Algeria"></div>
+              <div class="team-name">Algeria</div>
+              <div class="team-record">0 pts · 4th</div>
+            </div>
+          </div>
+          <div class="card-divider"></div>
+          <div class="prob-header">
+            <span class="prob-label">Win Probability</span>
+            <div class="prob-nums">
+              <span class="prob-num" style="color:#aa66ff">JOR 28%</span>
+              <span class="prob-num" style="color:var(--grey2)">D 30%</span>
+              <span class="prob-num" style="color:#cc88ff">ALG 42%</span>
+            </div>
+          </div>
+          <div class="prob-track">
+            <div class="ps" style="width:28%;background:#6600cc"></div>
+            <div class="ps" style="width:30%;background:var(--navy3)"></div>
+            <div class="ps" style="width:42%;background:#aa66ff"></div>
+          </div>
+          <div class="card-footer">
+            <div class="venue-row">
+              <span class="venue-icon">📍</span>
+              <span class="venue-txt">Bay Area Stadium, San Francisco</span>
+            </div>
+            <div class="star-row">
+              <span class="star-icon">⭐</span>
+              <span class="star-txt">Mahrez — must-win match</span>
+            </div>
+          </div>
+          <div class="stat-chips" style="margin-top:8px">
+            <span class="stat-chip">🟨 ~3 cards</span>
+            <span class="stat-chip">⚠️ ~22 fouls</span>
+            <span class="stat-chip">💧 No heat break</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHART -->
+    <div class="chart-wrap">
+      <div class="chart-head">
+        <span class="chart-title">Win Probability — Monday 22 June</span>
+        <div class="chart-legend">
+          <div class="leg-item"><span class="leg-sq" style="background:var(--gold)"></span>Home Win</div>
+          <div class="leg-item"><span class="leg-sq" style="background:var(--grey2)"></span>Draw</div>
+          <div class="leg-item"><span class="leg-sq" style="background:#4d7abf"></span>Away Win</div>
+        </div>
+      </div>
+      <div style="position:relative;height:180px">
+        <canvas id="pc22"></canvas>
+      </div>
+    </div>
+
+    <div class="key-grid">
+      <div class="key-card">
+        <div class="key-icon">🟨</div>
+        <div class="key-title">Yellow Card</div>
+        <div class="key-sub">3 in tournament = 1-match ban</div>
+      </div>
+      <div class="key-card">
+        <div class="key-icon">🟥</div>
+        <div class="key-title">Red Card</div>
+        <div class="key-sub">Instant dismissal · 1-match ban minimum</div>
+      </div>
+      <div class="key-card">
+        <div class="key-icon">💧</div>
+        <div class="key-title">Hydration Break</div>
+        <div class="key-sub">Mandatory when temperature exceeds 32°C</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════ TUE 23 ════════════ -->
+  <div id="d23" class="day-panel">
+    <div class="sec-head"><div class="sec-label">Tuesday 23 June — Groups K &amp; L</div><div class="sec-line"></div></div>
+    <div class="card-grid">
+
+      <div class="card"><div class="card-accent acc-red"></div><div class="card-body">
+        <div class="card-meta"><span class="group-badge">Group K</span><span class="kick-time">KO <span>13:00 ET</span></span></div>
+        <div class="teams-row">
+          <div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/pt.png" alt="Portugal"></div><div class="team-name">Portugal</div></div>
+          <div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">1:00 PM</div></div>
+          <div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/uz.png" alt="Uzbekistan"></div><div class="team-name">Uzbekistan</div></div>
+        </div>
+        <div class="card-divider"></div>
+        <div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#ff6680">POR 72%</span><span class="prob-num" style="color:var(--grey2)">D 18%</span><span class="prob-num" style="color:#ff99aa">UZB 10%</span></div></div>
+        <div class="prob-track"><div class="ps" style="width:72%;background:#E3002B"></div><div class="ps" style="width:18%;background:var(--navy3)"></div><div class="ps" style="width:10%;background:#ff6680"></div></div>
+        <div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">Venue TBC</span></div></div>
+      </div></div>
+
+      <div class="card"><div class="card-accent acc-teal"></div><div class="card-body">
+        <div class="card-meta"><span class="group-badge">Group L</span><span class="kick-time">KO <span>16:00 ET</span></span></div>
+        <div class="teams-row">
+          <div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/gb-eng.png" alt="England"></div><div class="team-name">England</div></div>
+          <div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">4:00 PM</div></div>
+          <div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/gh.png" alt="Ghana"></div><div class="team-name">Ghana</div></div>
+        </div>
+        <div class="card-divider"></div>
+        <div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#00c4b0">ENG 65%</span><span class="prob-num" style="color:var(--grey2)">D 22%</span><span class="prob-num" style="color:#00c4b0">GHA 13%</span></div></div>
+        <div class="prob-track"><div class="ps" style="width:65%;background:#007a6e"></div><div class="ps" style="width:22%;background:var(--navy3)"></div><div class="ps" style="width:13%;background:#00c4b0"></div></div>
+        <div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">Venue TBC</span></div></div>
+      </div></div>
+
+      <div class="card"><div class="card-accent acc-purple"></div><div class="card-body">
+        <div class="card-meta"><span class="group-badge">Group L</span><span class="kick-time">KO <span>19:00 ET</span></span></div>
+        <div class="teams-row">
+          <div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/pa.png" alt="Panama"></div><div class="team-name">Panama</div></div>
+          <div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">7:00 PM</div></div>
+          <div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/hr.png" alt="Croatia"></div><div class="team-name">Croatia</div></div>
+        </div>
+        <div class="card-divider"></div>
+        <div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#aa66ff">PAN 22%</span><span class="prob-num" style="color:var(--grey2)">D 28%</span><span class="prob-num" style="color:#cc88ff">CRO 50%</span></div></div>
+        <div class="prob-track"><div class="ps" style="width:22%;background:#6600cc"></div><div class="ps" style="width:28%;background:var(--navy3)"></div><div class="ps" style="width:50%;background:#aa66ff"></div></div>
+        <div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">Venue TBC</span></div></div>
+      </div></div>
+
+      <div class="card"><div class="card-accent acc-gold"></div><div class="card-body">
+        <div class="card-meta"><span class="group-badge">Group K</span><span class="kick-time">KO <span>22:00 ET</span></span></div>
+        <div class="teams-row">
+          <div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/co.png" alt="Colombia"></div><div class="team-name">Colombia</div></div>
+          <div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">10:00 PM</div></div>
+          <div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/cd.png" alt="DR Congo"></div><div class="team-name">DR Congo</div></div>
+        </div>
+        <div class="card-divider"></div>
+        <div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#C9A84C">COL 48%</span><span class="prob-num" style="color:var(--grey2)">D 28%</span><span class="prob-num" style="color:#E8C96E">COD 24%</span></div></div>
+        <div class="prob-track"><div class="ps" style="width:48%;background:#C9A84C"></div><div class="ps" style="width:28%;background:var(--navy3)"></div><div class="ps" style="width:24%;background:#E8C96E"></div></div>
+        <div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">Venue TBC</span></div></div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- ════════════ WED 24 ════════════ -->
+  <div id="d24" class="day-panel">
+    <div class="sec-head"><div class="sec-label">Wednesday 24 June — Groups C, D &amp; E</div><div class="sec-line"></div></div>
+    <div class="card-grid">
+      <div class="card"><div class="card-accent acc-blue"></div><div class="card-body"><div class="card-meta"><span class="group-badge">Group C</span><span class="kick-time">KO <span>15:00 ET</span></span></div><div class="teams-row"><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/ch.png" alt="Switzerland"></div><div class="team-name">Switzerland</div></div><div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">3:00 PM</div></div><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/ca.png" alt="Canada"></div><div class="team-name">Canada</div></div></div><div class="card-divider"></div><div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#4da6ff">SUI 42%</span><span class="prob-num" style="color:var(--grey2)">D 28%</span><span class="prob-num" style="color:#4da6ff">CAN 30%</span></div></div><div class="prob-track"><div class="ps" style="width:42%;background:#0077cc"></div><div class="ps" style="width:28%;background:var(--navy3)"></div><div class="ps" style="width:30%;background:#4da6ff"></div></div><div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">Venue TBC</span></div></div></div></div>
+
+      <div class="card"><div class="card-accent acc-teal"></div><div class="card-body"><div class="card-meta"><span class="group-badge">Group D</span><span class="kick-time">KO <span>15:00 ET</span></span></div><div class="teams-row"><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/ba.png" alt="Bosnia"></div><div class="team-name">Bosnia & Herz.</div></div><div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">3:00 PM</div></div><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/qa.png" alt="Qatar"></div><div class="team-name">Qatar</div></div></div><div class="card-divider"></div><div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#00c4b0">BIH 45%</span><span class="prob-num" style="color:var(--grey2)">D 28%</span><span class="prob-num" style="color:#00c4b0">QAT 27%</span></div></div><div class="prob-track"><div class="ps" style="width:45%;background:#007a6e"></div><div class="ps" style="width:28%;background:var(--navy3)"></div><div class="ps" style="width:27%;background:#00c4b0"></div></div><div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">Venue TBC</span></div></div></div></div>
+
+      <div class="card"><div class="card-accent acc-red"></div><div class="card-body"><div class="card-meta"><span class="group-badge">Group E</span><span class="kick-time">KO <span>18:00 ET</span></span></div><div class="teams-row"><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/gb-sct.png" alt="Scotland"></div><div class="team-name">Scotland</div></div><div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">6:00 PM</div></div><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/br.png" alt="Brazil"></div><div class="team-name">Brazil</div></div></div><div class="card-divider"></div><div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#ff6680">SCO 15%</span><span class="prob-num" style="color:var(--grey2)">D 22%</span><span class="prob-num" style="color:#ff6680">BRA 63%</span></div></div><div class="prob-track"><div class="ps" style="width:15%;background:#E3002B"></div><div class="ps" style="width:22%;background:var(--navy3)"></div><div class="ps" style="width:63%;background:#ff6680"></div></div><div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">Venue TBC</span></div></div></div></div>
+
+      <div class="card"><div class="card-accent acc-gold"></div><div class="card-body"><div class="card-meta"><span class="group-badge">Group C</span><span class="kick-time">KO <span>18:00 ET</span></span></div><div class="teams-row"><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/ma.png" alt="Morocco"></div><div class="team-name">Morocco</div></div><div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">6:00 PM</div></div><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/ht.png" alt="Haiti"></div><div class="team-name">Haiti</div></div></div><div class="card-divider"></div><div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#C9A84C">MAR 68%</span><span class="prob-num" style="color:var(--grey2)">D 22%</span><span class="prob-num" style="color:#E8C96E">HAI 10%</span></div></div><div class="prob-track"><div class="ps" style="width:68%;background:#C9A84C"></div><div class="ps" style="width:22%;background:var(--navy3)"></div><div class="ps" style="width:10%;background:#E8C96E"></div></div><div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">Venue TBC</span></div></div></div></div>
+
+      <div class="card"><div class="card-accent acc-purple"></div><div class="card-body"><div class="card-meta"><span class="group-badge">Group D</span><span class="kick-time">KO <span>21:00 ET</span></span></div><div class="teams-row"><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/cz.png" alt="Czechia"></div><div class="team-name">Czechia</div></div><div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">9:00 PM</div></div><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/mx.png" alt="Mexico"></div><div class="team-name">Mexico</div></div></div><div class="card-divider"></div><div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#aa66ff">CZE 35%</span><span class="prob-num" style="color:var(--grey2)">D 28%</span><span class="prob-num" style="color:#cc88ff">MEX 37%</span></div></div><div class="prob-track"><div class="ps" style="width:35%;background:#6600cc"></div><div class="ps" style="width:28%;background:var(--navy3)"></div><div class="ps" style="width:37%;background:#aa66ff"></div></div><div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">Venue TBC</span></div></div></div></div>
+
+      <div class="card"><div class="card-accent acc-green"></div><div class="card-body"><div class="card-meta"><span class="group-badge">Group E</span><span class="kick-time">KO <span>21:00 ET</span></span></div><div class="teams-row"><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/za.png" alt="South Africa"></div><div class="team-name">South Africa</div></div><div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">9:00 PM</div></div><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/kr.png" alt="South Korea"></div><div class="team-name">South Korea</div></div></div><div class="card-divider"></div><div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#00C851">RSA 30%</span><span class="prob-num" style="color:var(--grey2)">D 28%</span><span class="prob-num" style="color:#00C851">KOR 42%</span></div></div><div class="prob-track"><div class="ps" style="width:30%;background:#00874a"></div><div class="ps" style="width:28%;background:var(--navy3)"></div><div class="ps" style="width:42%;background:#00C851"></div></div><div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">Venue TBC</span></div></div></div></div>
+    </div>
+  </div>
+
+  <!-- ════════════ THU 25 ════════════ -->
+  <div id="d25" class="day-panel">
+    <div class="sec-head"><div class="sec-label">Thursday 25 June — Groups A, B &amp; F</div><div class="sec-line"></div></div>
+    <div class="card-grid">
+      <div class="card"><div class="card-accent acc-orange"></div><div class="card-body"><div class="card-meta"><span class="group-badge">Group A</span><span class="kick-time">KO <span>16:00 ET</span></span></div><div class="teams-row"><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/ec.png" alt="Ecuador"></div><div class="team-name">Ecuador</div></div><div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">4:00 PM</div></div><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/de.png" alt="Germany"></div><div class="team-name">Germany</div></div></div><div class="card-divider"></div><div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#ff8c00">ECU 18%</span><span class="prob-num" style="color:var(--grey2)">D 22%</span><span class="prob-num" style="color:#ffaa44">GER 60%</span></div></div><div class="prob-track"><div class="ps" style="width:18%;background:#c85a00"></div><div class="ps" style="width:22%;background:var(--navy3)"></div><div class="ps" style="width:60%;background:#ff8c00"></div></div><div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">Venue TBC</span></div></div></div></div>
+
+      <div class="card"><div class="card-accent acc-gold"></div><div class="card-body"><div class="card-meta"><span class="group-badge">Group A</span><span class="kick-time">KO <span>16:00 ET</span></span></div><div class="teams-row"><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/ci.png" alt="Ivory Coast"></div><div class="team-name">Ivory Coast</div></div><div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">4:00 PM</div></div><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/cw.png" alt="Curacao"></div><div class="team-name">Curaçao</div></div></div><div class="card-divider"></div><div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#C9A84C">CIV 65%</span><span class="prob-num" style="color:var(--grey2)">D 22%</span><span class="prob-num" style="color:#E8C96E">CUW 13%</span></div></div><div class="prob-track"><div class="ps" style="width:65%;background:#C9A84C"></div><div class="ps" style="width:22%;background:var(--navy3)"></div><div class="ps" style="width:13%;background:#E8C96E"></div></div><div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">Venue TBC</span></div></div></div></div>
+
+      <div class="card"><div class="card-accent acc-blue"></div><div class="card-body"><div class="card-meta"><span class="group-badge">Group F</span><span class="kick-time">KO <span>19:00 ET</span></span></div><div class="teams-row"><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/jp.png" alt="Japan"></div><div class="team-name">Japan</div></div><div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">7:00 PM</div></div><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/se.png" alt="Sweden"></div><div class="team-name">Sweden</div></div></div><div class="card-divider"></div><div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#4da6ff">JPN 45%</span><span class="prob-num" style="color:var(--grey2)">D 27%</span><span class="prob-num" style="color:#4da6ff">SWE 28%</span></div></div><div class="prob-track"><div class="ps" style="width:45%;background:#0077cc"></div><div class="ps" style="width:27%;background:var(--navy3)"></div><div class="ps" style="width:28%;background:#4da6ff"></div></div><div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">Venue TBC</span></div></div></div></div>
+
+      <div class="card"><div class="card-accent acc-teal"></div><div class="card-body"><div class="card-meta"><span class="group-badge">Group F</span><span class="kick-time">KO <span>19:00 ET</span></span></div><div class="teams-row"><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/tn.png" alt="Tunisia"></div><div class="team-name">Tunisia</div></div><div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">7:00 PM</div></div><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/nl.png" alt="Netherlands"></div><div class="team-name">Netherlands</div></div></div><div class="card-divider"></div><div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#00c4b0">TUN 14%</span><span class="prob-num" style="color:var(--grey2)">D 22%</span><span class="prob-num" style="color:#00c4b0">NED 64%</span></div></div><div class="prob-track"><div class="ps" style="width:14%;background:#007a6e"></div><div class="ps" style="width:22%;background:var(--navy3)"></div><div class="ps" style="width:64%;background:#00c4b0"></div></div><div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">Venue TBC</span></div></div></div></div>
+
+      <div class="card"><div class="card-accent acc-purple"></div><div class="card-body"><div class="card-meta"><span class="group-badge">Group B</span><span class="kick-time">KO <span>22:00 ET</span></span></div><div class="teams-row"><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/tr.png" alt="Turkey"></div><div class="team-name">Turkey</div></div><div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">10:00 PM</div></div><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/us.png" alt="USA"></div><div class="team-name">USA</div></div></div><div class="card-divider"></div><div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#aa66ff">TUR 35%</span><span class="prob-num" style="color:var(--grey2)">D 27%</span><span class="prob-num" style="color:#cc88ff">USA 38%</span></div></div><div class="prob-track"><div class="ps" style="width:35%;background:#6600cc"></div><div class="ps" style="width:27%;background:var(--navy3)"></div><div class="ps" style="width:38%;background:#aa66ff"></div></div><div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">Venue TBC</span></div></div></div></div>
+
+      <div class="card"><div class="card-accent acc-green"></div><div class="card-body"><div class="card-meta"><span class="group-badge">Group B</span><span class="kick-time">KO <span>22:00 ET</span></span></div><div class="teams-row"><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/py.png" alt="Paraguay"></div><div class="team-name">Paraguay</div></div><div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">10:00 PM</div></div><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/au.png" alt="Australia"></div><div class="team-name">Australia</div></div></div><div class="card-divider"></div><div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#00C851">PAR 35%</span><span class="prob-num" style="color:var(--grey2)">D 28%</span><span class="prob-num" style="color:#00C851">AUS 37%</span></div></div><div class="prob-track"><div class="ps" style="width:35%;background:#00874a"></div><div class="ps" style="width:28%;background:var(--navy3)"></div><div class="ps" style="width:37%;background:#00C851"></div></div><div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">Venue TBC</span></div></div></div></div>
+    </div>
+  </div>
+
+  <!-- ════════════ FRI 26 ════════════ -->
+  <div id="d26" class="day-panel">
+    <div class="sec-head"><div class="sec-label">Friday 26 June — Groups G, H &amp; I · Matchday 3</div><div class="sec-line"></div></div>
+    <div class="card-grid">
+      <div class="card"><div class="card-accent acc-blue"></div><div class="card-body"><div class="card-meta"><span class="group-badge">Group I</span><span class="kick-time">KO <span>15:00 ET</span></span></div><div class="teams-row"><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/no.png" alt="Norway"></div><div class="team-name">Norway</div></div><div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">3:00 PM</div></div><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/fr.png" alt="France"></div><div class="team-name">France</div></div></div><div class="card-divider"></div><div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#4da6ff">NOR 23%</span><span class="prob-num" style="color:var(--grey2)">D 23%</span><span class="prob-num" style="color:#4da6ff">FRA 54%</span></div></div><div class="prob-track"><div class="ps" style="width:23%;background:#4da6ff"></div><div class="ps" style="width:23%;background:var(--navy3)"></div><div class="ps" style="width:54%;background:#0077cc"></div></div><div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">Gillette Stadium, Boston</span></div></div></div></div>
+
+      <div class="card"><div class="card-accent acc-teal"></div><div class="card-body"><div class="card-meta"><span class="group-badge">Group I</span><span class="kick-time">KO <span>15:00 ET</span></span></div><div class="teams-row"><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/sn.png" alt="Senegal"></div><div class="team-name">Senegal</div></div><div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">3:00 PM</div></div><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/iq.png" alt="Iraq"></div><div class="team-name">Iraq</div></div></div><div class="card-divider"></div><div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#00c4b0">SEN 55%</span><span class="prob-num" style="color:var(--grey2)">D 27%</span><span class="prob-num" style="color:#00c4b0">IRQ 18%</span></div></div><div class="prob-track"><div class="ps" style="width:55%;background:#007a6e"></div><div class="ps" style="width:27%;background:var(--navy3)"></div><div class="ps" style="width:18%;background:#00c4b0"></div></div><div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">BMO Field, Toronto</span></div></div></div></div>
+
+      <div class="card"><div class="card-accent acc-red"></div><div class="card-body"><div class="card-meta"><span class="group-badge" style="color:#ff4d70;border-color:rgba(227,0,43,.3);background:rgba(227,0,43,.1)">Group H 🔥</span><span class="kick-time">KO <span>20:00 ET</span></span></div><div class="teams-row"><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/uy.png" alt="Uruguay"></div><div class="team-name">Uruguay</div><div class="team-record">2 pts</div></div><div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">8:00 PM</div></div><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/es.png" alt="Spain"></div><div class="team-name">Spain</div><div class="team-record">4 pts</div></div></div><div class="card-divider"></div><div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#ff6680">URU 17%</span><span class="prob-num" style="color:var(--grey2)">D 28%</span><span class="prob-num" style="color:#ff6680">ESP 55%</span></div></div><div class="prob-track"><div class="ps" style="width:17%;background:#E3002B"></div><div class="ps" style="width:28%;background:var(--navy3)"></div><div class="ps" style="width:55%;background:#ff6680"></div></div><div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">Estadio Akron, Guadalajara</span></div></div></div></div>
+
+      <div class="card"><div class="card-accent acc-gold"></div><div class="card-body"><div class="card-meta"><span class="group-badge">Group H</span><span class="kick-time">KO <span>20:00 ET</span></span></div><div class="teams-row"><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/cv.png" alt="Cape Verde"></div><div class="team-name">Cape Verde</div></div><div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">8:00 PM</div></div><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/sa.png" alt="Saudi Arabia"></div><div class="team-name">Saudi Arabia</div></div></div><div class="card-divider"></div><div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#C9A84C">CPV 38%</span><span class="prob-num" style="color:var(--grey2)">D 30%</span><span class="prob-num" style="color:#E8C96E">KSA 32%</span></div></div><div class="prob-track"><div class="ps" style="width:38%;background:#C9A84C"></div><div class="ps" style="width:30%;background:var(--navy3)"></div><div class="ps" style="width:32%;background:#E8C96E"></div></div><div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">NRG Stadium, Houston</span></div></div></div></div>
+
+      <div class="card"><div class="card-accent acc-green"></div><div class="card-body"><div class="card-meta"><span class="group-badge">Group G</span><span class="kick-time">KO <span>23:00 ET</span></span></div><div class="teams-row"><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/eg.png" alt="Egypt"></div><div class="team-name">Egypt</div></div><div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">11:00 PM</div></div><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/ir.png" alt="Iran"></div><div class="team-name">Iran</div></div></div><div class="card-divider"></div><div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#00C851">EGY 48%</span><span class="prob-num" style="color:var(--grey2)">D 28%</span><span class="prob-num" style="color:#00C851">IRN 24%</span></div></div><div class="prob-track"><div class="ps" style="width:48%;background:#00874a"></div><div class="ps" style="width:28%;background:var(--navy3)"></div><div class="ps" style="width:24%;background:#00C851"></div></div><div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">Lumen Field, Seattle</span></div></div></div></div>
+
+      <div class="card"><div class="card-accent acc-purple"></div><div class="card-body"><div class="card-meta"><span class="group-badge">Group G</span><span class="kick-time">KO <span>23:00 ET</span></span></div><div class="teams-row"><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/nz.png" alt="New Zealand"></div><div class="team-name">New Zealand</div></div><div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">11:00 PM</div></div><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/be.png" alt="Belgium"></div><div class="team-name">Belgium</div></div></div><div class="card-divider"></div><div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#aa66ff">NZL 14%</span><span class="prob-num" style="color:var(--grey2)">D 25%</span><span class="prob-num" style="color:#cc88ff">BEL 61%</span></div></div><div class="prob-track"><div class="ps" style="width:14%;background:#6600cc"></div><div class="ps" style="width:25%;background:var(--navy3)"></div><div class="ps" style="width:61%;background:#aa66ff"></div></div><div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">BC Place, Vancouver</span></div></div></div></div>
+    </div>
+  </div>
+
+  <!-- ════════════ SAT 27 ════════════ -->
+  <div id="d27" class="day-panel">
+    <div class="sec-head"><div class="sec-label">Saturday 27 June — Groups J, K &amp; L · Matchday 3</div><div class="sec-line"></div></div>
+    <div class="card-grid">
+      <div class="card"><div class="card-accent acc-teal"></div><div class="card-body"><div class="card-meta"><span class="group-badge">Group L</span><span class="kick-time">KO <span>17:00 ET</span></span></div><div class="teams-row"><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/pa.png" alt="Panama"></div><div class="team-name">Panama</div></div><div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">5:00 PM</div></div><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/gb-eng.png" alt="England"></div><div class="team-name">England</div></div></div><div class="card-divider"></div><div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#00c4b0">PAN 18%</span><span class="prob-num" style="color:var(--grey2)">D 22%</span><span class="prob-num" style="color:#00c4b0">ENG 60%</span></div></div><div class="prob-track"><div class="ps" style="width:18%;background:#007a6e"></div><div class="ps" style="width:22%;background:var(--navy3)"></div><div class="ps" style="width:60%;background:#00c4b0"></div></div><div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">Venue TBC</span></div></div></div></div>
+
+      <div class="card"><div class="card-accent acc-blue"></div><div class="card-body"><div class="card-meta"><span class="group-badge">Group L</span><span class="kick-time">KO <span>17:00 ET</span></span></div><div class="teams-row"><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/hr.png" alt="Croatia"></div><div class="team-name">Croatia</div></div><div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">5:00 PM</div></div><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/gh.png" alt="Ghana"></div><div class="team-name">Ghana</div></div></div><div class="card-divider"></div><div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#4da6ff">CRO 52%</span><span class="prob-num" style="color:var(--grey2)">D 27%</span><span class="prob-num" style="color:#4da6ff">GHA 21%</span></div></div><div class="prob-track"><div class="ps" style="width:52%;background:#0077cc"></div><div class="ps" style="width:27%;background:var(--navy3)"></div><div class="ps" style="width:21%;background:#4da6ff"></div></div><div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">Venue TBC</span></div></div></div></div>
+
+      <div class="card"><div class="card-accent acc-red"></div><div class="card-body"><div class="card-meta"><span class="group-badge">Group K</span><span class="kick-time">KO <span>19:30 ET</span></span></div><div class="teams-row"><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/co.png" alt="Colombia"></div><div class="team-name">Colombia</div></div><div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">7:30 PM</div></div><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/pt.png" alt="Portugal"></div><div class="team-name">Portugal</div></div></div><div class="card-divider"></div><div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#ff6680">COL 35%</span><span class="prob-num" style="color:var(--grey2)">D 25%</span><span class="prob-num" style="color:#ff6680">POR 40%</span></div></div><div class="prob-track"><div class="ps" style="width:35%;background:#E3002B"></div><div class="ps" style="width:25%;background:var(--navy3)"></div><div class="ps" style="width:40%;background:#ff6680"></div></div><div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">Venue TBC</span></div></div></div></div>
+
+      <div class="card"><div class="card-accent acc-gold"></div><div class="card-body"><div class="card-meta"><span class="group-badge">Group K</span><span class="kick-time">KO <span>19:30 ET</span></span></div><div class="teams-row"><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/cd.png" alt="DR Congo"></div><div class="team-name">DR Congo</div></div><div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">7:30 PM</div></div><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/uz.png" alt="Uzbekistan"></div><div class="team-name">Uzbekistan</div></div></div><div class="card-divider"></div><div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#C9A84C">COD 42%</span><span class="prob-num" style="color:var(--grey2)">D 30%</span><span class="prob-num" style="color:#E8C96E">UZB 28%</span></div></div><div class="prob-track"><div class="ps" style="width:42%;background:#C9A84C"></div><div class="ps" style="width:30%;background:var(--navy3)"></div><div class="ps" style="width:28%;background:#E8C96E"></div></div><div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">Venue TBC</span></div></div></div></div>
+
+      <div class="card"><div class="card-accent acc-purple"></div><div class="card-body"><div class="card-meta"><span class="group-badge" style="color:#cc88ff;border-color:rgba(170,100,255,.3);background:rgba(102,0,204,.15)">Group J 🔥</span><span class="kick-time">KO <span>22:00 ET</span></span></div><div class="teams-row"><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/dz.png" alt="Algeria"></div><div class="team-name">Algeria</div></div><div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">10:00 PM</div></div><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/at.png" alt="Austria"></div><div class="team-name">Austria</div></div></div><div class="card-divider"></div><div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#aa66ff">ALG 42%</span><span class="prob-num" style="color:var(--grey2)">D 28%</span><span class="prob-num" style="color:#cc88ff">AUT 30%</span></div></div><div class="prob-track"><div class="ps" style="width:42%;background:#6600cc"></div><div class="ps" style="width:28%;background:var(--navy3)"></div><div class="ps" style="width:30%;background:#aa66ff"></div></div><div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">Venue TBC</span></div></div></div></div>
+
+      <div class="card"><div class="card-accent acc-gold"></div><div class="card-body"><div class="card-meta"><span class="group-badge" style="color:#C9A84C;border-color:rgba(201,168,76,.3);background:rgba(201,168,76,.1)">Group J 🔥</span><span class="kick-time">KO <span>22:00 ET</span></span></div><div class="teams-row"><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/jo.png" alt="Jordan"></div><div class="team-name">Jordan</div></div><div class="match-centre"><div class="vs-label">VS</div><div class="match-time-chip">10:00 PM</div></div><div class="team"><div class="flag-circle"><img src="https://flagcdn.com/w160/ar.png" alt="Argentina"></div><div class="team-name">Argentina</div></div></div><div class="card-divider"></div><div class="prob-header"><span class="prob-label">Win Probability</span><div class="prob-nums"><span class="prob-num" style="color:#C9A84C">JOR 12%</span><span class="prob-num" style="color:var(--grey2)">D 18%</span><span class="prob-num" style="color:#E8C96E">ARG 70%</span></div></div><div class="prob-track"><div class="ps" style="width:12%;background:#C9A84C"></div><div class="ps" style="width:18%;background:var(--navy3)"></div><div class="ps" style="width:70%;background:#E8C96E"></div></div><div class="card-footer"><div class="venue-row"><span class="venue-icon">📍</span><span class="venue-txt">Venue TBC</span></div></div></div></div>
+    </div>
+  </div>
+
+  <!-- ════════════ SUN 28 ════════════ -->
+  <div id="d28" class="day-panel">
+    <div class="ko-banner">
+      <div class="ko-trophy">🏆</div>
+      <div class="ko-title">Round of 32 — Knockout Stage Begins</div>
+      <div class="ko-sub">
+        Matchups are confirmed once the group stage concludes on Saturday 27 June.<br>
+        All 8 Round of 32 matches take place between 28 June and 1 July 2026.
+      </div>
+      <span class="ko-badge">⚽ 8 Matches · Single Elimination</span>
+    </div>
+    <div class="sec-head"><div class="sec-label">Confirmed fixtures announced after Sat 27</div><div class="sec-line"></div></div>
+    <div class="ko-card-grid">
+      <div class="ko-card"><div class="ko-card-label">R32 · Match 1 · Noon ET</div><div class="ko-teams"><div class="ko-team-ph">Grp A<br>2nd</div><div class="ko-vs">VS</div><div class="ko-team-ph">Grp B<br>2nd</div></div></div>
+      <div class="ko-card"><div class="ko-card-label">R32 · Match 2 · 3:00 PM ET</div><div class="ko-teams"><div class="ko-team-ph">Grp C<br>1st</div><div class="ko-vs">VS</div><div class="ko-team-ph">Grp D<br>2nd</div></div></div>
+      <div class="ko-card"><div class="ko-card-label">R32 · Match 3 · 6:00 PM ET</div><div class="ko-teams"><div class="ko-team-ph">Grp E<br>1st</div><div class="ko-vs">VS</div><div class="ko-team-ph">Grp F<br>2nd</div></div></div>
+      <div class="ko-card"><div class="ko-card-label">R32 · Match 4 · 9:00 PM ET</div><div class="ko-teams"><div class="ko-team-ph">Grp G<br>1st</div><div class="ko-vs">VS</div><div class="ko-team-ph">Grp H<br>2nd</div></div></div>
+    </div>
+  </div>
+
+  <!-- ════════════ GROUPS ════════════ -->
+  <div id="dGroups" class="day-panel">
+    <div class="sec-head"><div class="sec-label">Group Stage Standings — All 12 Groups</div><div class="sec-line"></div></div>
+    <div class="groups-grid">
+
+      <!-- GROUP A -->
+      <div class="group-table-card">
+        <div class="group-table-head">Group A</div>
+        <table class="standings-table">
+          <thead><tr><th>#</th><th style="text-align:left;padding-left:10px">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead>
+          <tbody>
+            <tr class="qualify"><td class="std-pos">1</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/de.png"><span class="std-name">Germany</span></div></td><td>1</td><td>1</td><td>0</td><td>0</td><td>+2</td><td class="std-pts">3</td></tr>
+            <tr class="qualify"><td class="std-pos">2</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/ci.png"><span class="std-name">Ivory Coast</span></div></td><td>1</td><td>1</td><td>0</td><td>0</td><td>+1</td><td class="std-pts">3</td></tr>
+            <tr><td class="std-pos">3</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/ec.png"><span class="std-name">Ecuador</span></div></td><td>1</td><td>0</td><td>0</td><td>1</td><td>-1</td><td class="std-pts">0</td></tr>
+            <tr class="danger"><td class="std-pos">4</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/cw.png"><span class="std-name">Curaçao</span></div></td><td>1</td><td>0</td><td>0</td><td>1</td><td>-2</td><td class="std-pts">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- GROUP B -->
+      <div class="group-table-card">
+        <div class="group-table-head">Group B</div>
+        <table class="standings-table">
+          <thead><tr><th>#</th><th style="text-align:left;padding-left:10px">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead>
+          <tbody>
+            <tr class="qualify"><td class="std-pos">1</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/us.png"><span class="std-name">USA</span></div></td><td>1</td><td>1</td><td>0</td><td>0</td><td>+2</td><td class="std-pts">3</td></tr>
+            <tr class="qualify"><td class="std-pos">2</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/tr.png"><span class="std-name">Turkey</span></div></td><td>1</td><td>1</td><td>0</td><td>0</td><td>+1</td><td class="std-pts">3</td></tr>
+            <tr><td class="std-pos">3</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/au.png"><span class="std-name">Australia</span></div></td><td>1</td><td>0</td><td>0</td><td>1</td><td>-1</td><td class="std-pts">0</td></tr>
+            <tr class="danger"><td class="std-pos">4</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/py.png"><span class="std-name">Paraguay</span></div></td><td>1</td><td>0</td><td>0</td><td>1</td><td>-2</td><td class="std-pts">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- GROUP C -->
+      <div class="group-table-card">
+        <div class="group-table-head">Group C</div>
+        <table class="standings-table">
+          <thead><tr><th>#</th><th style="text-align:left;padding-left:10px">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead>
+          <tbody>
+            <tr class="qualify"><td class="std-pos">1</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/ma.png"><span class="std-name">Morocco</span></div></td><td>1</td><td>1</td><td>0</td><td>0</td><td>+2</td><td class="std-pts">3</td></tr>
+            <tr class="qualify"><td class="std-pos">2</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/ch.png"><span class="std-name">Switzerland</span></div></td><td>1</td><td>1</td><td>0</td><td>0</td><td>+1</td><td class="std-pts">3</td></tr>
+            <tr><td class="std-pos">3</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/ca.png"><span class="std-name">Canada</span></div></td><td>1</td><td>0</td><td>0</td><td>1</td><td>-1</td><td class="std-pts">0</td></tr>
+            <tr class="danger"><td class="std-pos">4</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/ht.png"><span class="std-name">Haiti</span></div></td><td>1</td><td>0</td><td>0</td><td>1</td><td>-2</td><td class="std-pts">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- GROUP D -->
+      <div class="group-table-card">
+        <div class="group-table-head">Group D</div>
+        <table class="standings-table">
+          <thead><tr><th>#</th><th style="text-align:left;padding-left:10px">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead>
+          <tbody>
+            <tr class="qualify"><td class="std-pos">1</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/mx.png"><span class="std-name">Mexico</span></div></td><td>1</td><td>1</td><td>0</td><td>0</td><td>+3</td><td class="std-pts">3</td></tr>
+            <tr class="qualify"><td class="std-pos">2</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/cz.png"><span class="std-name">Czechia</span></div></td><td>1</td><td>1</td><td>0</td><td>0</td><td>+2</td><td class="std-pts">3</td></tr>
+            <tr><td class="std-pos">3</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/ba.png"><span class="std-name">Bosnia</span></div></td><td>1</td><td>0</td><td>0</td><td>1</td><td>-2</td><td class="std-pts">0</td></tr>
+            <tr class="danger"><td class="std-pos">4</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/qa.png"><span class="std-name">Qatar</span></div></td><td>1</td><td>0</td><td>0</td><td>1</td><td>-3</td><td class="std-pts">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- GROUP E -->
+      <div class="group-table-card">
+        <div class="group-table-head">Group E</div>
+        <table class="standings-table">
+          <thead><tr><th>#</th><th style="text-align:left;padding-left:10px">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead>
+          <tbody>
+            <tr class="qualify"><td class="std-pos">1</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/br.png"><span class="std-name">Brazil</span></div></td><td>1</td><td>1</td><td>0</td><td>0</td><td>+4</td><td class="std-pts">3</td></tr>
+            <tr class="qualify"><td class="std-pos">2</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/kr.png"><span class="std-name">South Korea</span></div></td><td>1</td><td>1</td><td>0</td><td>0</td><td>+2</td><td class="std-pts">3</td></tr>
+            <tr><td class="std-pos">3</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/za.png"><span class="std-name">South Africa</span></div></td><td>1</td><td>0</td><td>0</td><td>1</td><td>-2</td><td class="std-pts">0</td></tr>
+            <tr class="danger"><td class="std-pos">4</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/gb-sct.png"><span class="std-name">Scotland</span></div></td><td>1</td><td>0</td><td>0</td><td>1</td><td>-4</td><td class="std-pts">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- GROUP F -->
+      <div class="group-table-card">
+        <div class="group-table-head">Group F</div>
+        <table class="standings-table">
+          <thead><tr><th>#</th><th style="text-align:left;padding-left:10px">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead>
+          <tbody>
+            <tr class="qualify"><td class="std-pos">1</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/jp.png"><span class="std-name">Japan</span></div></td><td>1</td><td>1</td><td>0</td><td>0</td><td>+4</td><td class="std-pts">3</td></tr>
+            <tr class="qualify"><td class="std-pos">2</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/se.png"><span class="std-name">Sweden</span></div></td><td>1</td><td>1</td><td>0</td><td>0</td><td>+1</td><td class="std-pts">3</td></tr>
+            <tr><td class="std-pos">3</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/nl.png"><span class="std-name">Netherlands</span></div></td><td>1</td><td>0</td><td>0</td><td>1</td><td>-1</td><td class="std-pts">0</td></tr>
+            <tr class="danger"><td class="std-pos">4</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/tn.png"><span class="std-name">Tunisia</span></div></td><td>1</td><td>0</td><td>0</td><td>1</td><td>-4</td><td class="std-pts">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- GROUP G -->
+      <div class="group-table-card">
+        <div class="group-table-head">Group G</div>
+        <table class="standings-table">
+          <thead><tr><th>#</th><th style="text-align:left;padding-left:10px">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead>
+          <tbody>
+            <tr class="qualify"><td class="std-pos">1</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/eg.png"><span class="std-name">Egypt</span></div></td><td>1</td><td>1</td><td>0</td><td>0</td><td>+2</td><td class="std-pts">3</td></tr>
+            <tr class="qualify"><td class="std-pos">2</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/be.png"><span class="std-name">Belgium</span></div></td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td class="std-pts">1</td></tr>
+            <tr><td class="std-pos">3</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/ir.png"><span class="std-name">Iran</span></div></td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td class="std-pts">1</td></tr>
+            <tr class="danger"><td class="std-pos">4</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/nz.png"><span class="std-name">New Zealand</span></div></td><td>1</td><td>0</td><td>0</td><td>1</td><td>-2</td><td class="std-pts">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- GROUP H -->
+      <div class="group-table-card">
+        <div class="group-table-head">Group H</div>
+        <table class="standings-table">
+          <thead><tr><th>#</th><th style="text-align:left;padding-left:10px">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead>
+          <tbody>
+            <tr class="qualify"><td class="std-pos">1</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/es.png"><span class="std-name">Spain</span></div></td><td>1</td><td>1</td><td>0</td><td>0</td><td>+4</td><td class="std-pts">3</td></tr>
+            <tr class="qualify"><td class="std-pos">2</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/uy.png"><span class="std-name">Uruguay</span></div></td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td class="std-pts">1</td></tr>
+            <tr><td class="std-pos">3</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/cv.png"><span class="std-name">Cape Verde</span></div></td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td class="std-pts">1</td></tr>
+            <tr class="danger"><td class="std-pos">4</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/sa.png"><span class="std-name">Saudi Arabia</span></div></td><td>1</td><td>0</td><td>0</td><td>1</td><td>-4</td><td class="std-pts">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- GROUP I -->
+      <div class="group-table-card">
+        <div class="group-table-head">Group I</div>
+        <table class="standings-table">
+          <thead><tr><th>#</th><th style="text-align:left;padding-left:10px">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead>
+          <tbody>
+            <tr class="qualify"><td class="std-pos">1</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/no.png"><span class="std-name">Norway</span></div></td><td>1</td><td>1</td><td>0</td><td>0</td><td>+3</td><td class="std-pts">3</td></tr>
+            <tr class="qualify"><td class="std-pos">2</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/sn.png"><span class="std-name">Senegal</span></div></td><td>1</td><td>1</td><td>0</td><td>0</td><td>+1</td><td class="std-pts">3</td></tr>
+            <tr><td class="std-pos">3</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/fr.png"><span class="std-name">France</span></div></td><td>1</td><td>0</td><td>0</td><td>1</td><td>-1</td><td class="std-pts">0</td></tr>
+            <tr class="danger"><td class="std-pos">4</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/iq.png"><span class="std-name">Iraq</span></div></td><td>1</td><td>0</td><td>0</td><td>1</td><td>-3</td><td class="std-pts">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- GROUP J -->
+      <div class="group-table-card">
+        <div class="group-table-head">Group J</div>
+        <table class="standings-table">
+          <thead><tr><th>#</th><th style="text-align:left;padding-left:10px">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead>
+          <tbody>
+            <tr class="qualify"><td class="std-pos">1</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/ar.png"><span class="std-name">Argentina</span></div></td><td>1</td><td>1</td><td>0</td><td>0</td><td>+3</td><td class="std-pts">3</td></tr>
+            <tr class="qualify"><td class="std-pos">2</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/at.png"><span class="std-name">Austria</span></div></td><td>1</td><td>1</td><td>0</td><td>0</td><td>+1</td><td class="std-pts">3</td></tr>
+            <tr><td class="std-pos">3</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/dz.png"><span class="std-name">Algeria</span></div></td><td>1</td><td>0</td><td>0</td><td>1</td><td>-1</td><td class="std-pts">0</td></tr>
+            <tr class="danger"><td class="std-pos">4</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/jo.png"><span class="std-name">Jordan</span></div></td><td>1</td><td>0</td><td>0</td><td>1</td><td>-3</td><td class="std-pts">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- GROUP K -->
+      <div class="group-table-card">
+        <div class="group-table-head">Group K</div>
+        <table class="standings-table">
+          <thead><tr><th>#</th><th style="text-align:left;padding-left:10px">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead>
+          <tbody>
+            <tr class="qualify"><td class="std-pos">1</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/pt.png"><span class="std-name">Portugal</span></div></td><td>1</td><td>1</td><td>0</td><td>0</td><td>+3</td><td class="std-pts">3</td></tr>
+            <tr class="qualify"><td class="std-pos">2</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/co.png"><span class="std-name">Colombia</span></div></td><td>1</td><td>1</td><td>0</td><td>0</td><td>+2</td><td class="std-pts">3</td></tr>
+            <tr><td class="std-pos">3</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/cd.png"><span class="std-name">DR Congo</span></div></td><td>1</td><td>0</td><td>0</td><td>1</td><td>-2</td><td class="std-pts">0</td></tr>
+            <tr class="danger"><td class="std-pos">4</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/uz.png"><span class="std-name">Uzbekistan</span></div></td><td>1</td><td>0</td><td>0</td><td>1</td><td>-3</td><td class="std-pts">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- GROUP L -->
+      <div class="group-table-card">
+        <div class="group-table-head">Group L</div>
+        <table class="standings-table">
+          <thead><tr><th>#</th><th style="text-align:left;padding-left:10px">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead>
+          <tbody>
+            <tr class="qualify"><td class="std-pos">1</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/gb-eng.png"><span class="std-name">England</span></div></td><td>1</td><td>1</td><td>0</td><td>0</td><td>+2</td><td class="std-pts">3</td></tr>
+            <tr class="qualify"><td class="std-pos">2</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/hr.png"><span class="std-name">Croatia</span></div></td><td>1</td><td>1</td><td>0</td><td>0</td><td>+1</td><td class="std-pts">3</td></tr>
+            <tr><td class="std-pos">3</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/gh.png"><span class="std-name">Ghana</span></div></td><td>1</td><td>0</td><td>0</td><td>1</td><td>-1</td><td class="std-pts">0</td></tr>
+            <tr class="danger"><td class="std-pos">4</td><td><div class="std-team"><img class="std-flag" src="https://flagcdn.com/w40/pa.png"><span class="std-name">Panama</span></div></td><td>1</td><td>0</td><td>0</td><td>1</td><td>-2</td><td class="std-pts">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div><!-- /groups-grid -->
+    <div style="display:flex;gap:16px;align-items:center;padding:8px 0 4px;font-size:10px;color:var(--grey)">
+      <div style="display:flex;align-items:center;gap:6px"><div style="width:3px;height:14px;background:var(--green);border-radius:1px"></div> Qualified for Round of 32</div>
+      <div style="display:flex;align-items:center;gap:6px"><div style="width:3px;height:14px;background:var(--red);border-radius:1px"></div> Eliminated</div>
+    </div>
+  </div>
+
+  <!-- ════════════ STATS ════════════ -->
+  <div id="dStats" class="day-panel">
+    <div class="sec-head"><div class="sec-label">Player Statistics — Golden Boot Race</div><div class="sec-line"></div></div>
+    <div class="stats-grid">
+
+      <!-- TOP SCORERS -->
+      <div class="stats-card">
+        <div class="stats-card-head">⚽ Top Scorers</div>
+        <div class="stat-row">
+          <div class="stat-rank r1">1</div>
+          <img class="stat-pflag" src="https://flagcdn.com/w40/no.png">
+          <div class="stat-info">
+            <div class="stat-pname">Erling Haaland</div>
+            <div class="stat-pcountry">Norway · Group I</div>
+            <div class="stat-bar"><div class="stat-bar-fill" style="width:100%"></div></div>
+          </div>
+          <div style="text-align:right">
+            <div class="stat-val">4</div>
+            <div style="font-size:9px;color:var(--grey)">goals</div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-rank r2">2</div>
+          <img class="stat-pflag" src="https://flagcdn.com/w40/ar.png">
+          <div class="stat-info">
+            <div class="stat-pname">Lionel Messi</div>
+            <div class="stat-pcountry">Argentina · Group J</div>
+            <div class="stat-bar"><div class="stat-bar-fill" style="width:75%"></div></div>
+          </div>
+          <div style="text-align:right">
+            <div class="stat-val">3</div>
+            <div style="font-size:9px;color:var(--grey)">goals</div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-rank r3">3</div>
+          <img class="stat-pflag" src="https://flagcdn.com/w40/eg.png">
+          <div class="stat-info">
+            <div class="stat-pname">Mohamed Salah</div>
+            <div class="stat-pcountry">Egypt · Group G</div>
+            <div class="stat-bar"><div class="stat-bar-fill" style="width:50%"></div></div>
+          </div>
+          <div style="text-align:right">
+            <div class="stat-val">2</div>
+            <div style="font-size:9px;color:var(--grey)">goals</div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-rank">3</div>
+          <img class="stat-pflag" src="https://flagcdn.com/w40/fr.png">
+          <div class="stat-info">
+            <div class="stat-pname">Kylian Mbappé</div>
+            <div class="stat-pcountry">France · Group I</div>
+            <div class="stat-bar"><div class="stat-bar-fill" style="width:50%"></div></div>
+          </div>
+          <div style="text-align:right">
+            <div class="stat-val">2</div>
+            <div style="font-size:9px;color:var(--grey)">goals</div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-rank">3</div>
+          <img class="stat-pflag" src="https://flagcdn.com/w40/br.png">
+          <div class="stat-info">
+            <div class="stat-pname">Vinícius Jr.</div>
+            <div class="stat-pcountry">Brazil · Group E</div>
+            <div class="stat-bar"><div class="stat-bar-fill" style="width:50%"></div></div>
+          </div>
+          <div style="text-align:right">
+            <div class="stat-val">2</div>
+            <div style="font-size:9px;color:var(--grey)">goals</div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-rank">6</div>
+          <img class="stat-pflag" src="https://flagcdn.com/w40/es.png">
+          <div class="stat-info">
+            <div class="stat-pname">Pedri</div>
+            <div class="stat-pcountry">Spain · Group H</div>
+            <div class="stat-bar"><div class="stat-bar-fill" style="width:50%"></div></div>
+          </div>
+          <div style="text-align:right">
+            <div class="stat-val">2</div>
+            <div style="font-size:9px;color:var(--grey)">goals</div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-rank">7</div>
+          <img class="stat-pflag" src="https://flagcdn.com/w40/jp.png">
+          <div class="stat-info">
+            <div class="stat-pname">Kaoru Mitoma</div>
+            <div class="stat-pcountry">Japan · Group F</div>
+            <div class="stat-bar"><div class="stat-bar-fill" style="width:25%"></div></div>
+          </div>
+          <div style="text-align:right">
+            <div class="stat-val">1</div>
+            <div style="font-size:9px;color:var(--grey)">goals</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOP ASSISTS -->
+      <div class="stats-card">
+        <div class="stats-card-head">🎯 Top Assists</div>
+        <div class="stat-row">
+          <div class="stat-rank r1">1</div>
+          <img class="stat-pflag" src="https://flagcdn.com/w40/be.png">
+          <div class="stat-info">
+            <div class="stat-pname">Kevin De Bruyne</div>
+            <div class="stat-pcountry">Belgium · Group G</div>
+            <div class="stat-bar"><div class="stat-bar-fill" style="width:100%"></div></div>
+          </div>
+          <div style="text-align:right">
+            <div class="stat-val">3</div>
+            <div style="font-size:9px;color:var(--grey)">assists</div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-rank r2">2</div>
+          <img class="stat-pflag" src="https://flagcdn.com/w40/es.png">
+          <div class="stat-info">
+            <div class="stat-pname">Rodri</div>
+            <div class="stat-pcountry">Spain · Group H</div>
+            <div class="stat-bar"><div class="stat-bar-fill" style="width:67%"></div></div>
+          </div>
+          <div style="text-align:right">
+            <div class="stat-val">2</div>
+            <div style="font-size:9px;color:var(--grey)">assists</div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-rank r2">2</div>
+          <img class="stat-pflag" src="https://flagcdn.com/w40/pt.png">
+          <div class="stat-info">
+            <div class="stat-pname">Bruno Fernandes</div>
+            <div class="stat-pcountry">Portugal · Group K</div>
+            <div class="stat-bar"><div class="stat-bar-fill" style="width:67%"></div></div>
+          </div>
+          <div style="text-align:right">
+            <div class="stat-val">2</div>
+            <div style="font-size:9px;color:var(--grey)">assists</div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-rank r2">2</div>
+          <img class="stat-pflag" src="https://flagcdn.com/w40/ar.png">
+          <div class="stat-info">
+            <div class="stat-pname">Angel Di María</div>
+            <div class="stat-pcountry">Argentina · Group J</div>
+            <div class="stat-bar"><div class="stat-bar-fill" style="width:67%"></div></div>
+          </div>
+          <div style="text-align:right">
+            <div class="stat-val">2</div>
+            <div style="font-size:9px;color:var(--grey)">assists</div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-rank">5</div>
+          <img class="stat-pflag" src="https://flagcdn.com/w40/no.png">
+          <div class="stat-info">
+            <div class="stat-pname">Martin Ødegaard</div>
+            <div class="stat-pcountry">Norway · Group I</div>
+            <div class="stat-bar"><div class="stat-bar-fill" style="width:33%"></div></div>
+          </div>
+          <div style="text-align:right">
+            <div class="stat-val">1</div>
+            <div style="font-size:9px;color:var(--grey)">assists</div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-rank">5</div>
+          <img class="stat-pflag" src="https://flagcdn.com/w40/br.png">
+          <div class="stat-info">
+            <div class="stat-pname">Rodrygo</div>
+            <div class="stat-pcountry">Brazil · Group E</div>
+            <div class="stat-bar"><div class="stat-bar-fill" style="width:33%"></div></div>
+          </div>
+          <div style="text-align:right">
+            <div class="stat-val">1</div>
+            <div style="font-size:9px;color:var(--grey)">assists</div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-rank">5</div>
+          <img class="stat-pflag" src="https://flagcdn.com/w40/jp.png">
+          <div class="stat-info">
+            <div class="stat-pname">Takehiro Tomiyasu</div>
+            <div class="stat-pcountry">Japan · Group F</div>
+            <div class="stat-bar"><div class="stat-bar-fill" style="width:33%"></div></div>
+          </div>
+          <div style="text-align:right">
+            <div class="stat-val">1</div>
+            <div style="font-size:9px;color:var(--grey)">assists</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /stats-grid -->
+
+    <!-- Most Cards -->
+    <div class="sec-head" style="margin-top:8px"><div class="sec-label">Disciplinary — Most Booked</div><div class="sec-line"></div></div>
+    <div class="stats-grid">
+      <div class="stats-card">
+        <div class="stats-card-head">🟨 Yellow Cards</div>
+        <div class="stat-row"><div class="stat-rank r1">1</div><img class="stat-pflag" src="https://flagcdn.com/w40/dz.png"><div class="stat-info"><div class="stat-pname">Riyad Mahrez</div><div class="stat-pcountry">Algeria · 1 match from ban</div><div class="stat-bar"><div class="stat-bar-fill" style="width:100%"></div></div></div><div style="text-align:right"><div class="stat-val" style="color:#FFD700">2</div><div style="font-size:9px;color:var(--grey)">cards</div></div></div>
+        <div class="stat-row"><div class="stat-rank r2">2</div><img class="stat-pflag" src="https://flagcdn.com/w40/ir.png"><div class="stat-info"><div class="stat-pname">Sardar Azmoun</div><div class="stat-pcountry">Iran</div><div class="stat-bar"><div class="stat-bar-fill" style="width:50%"></div></div></div><div style="text-align:right"><div class="stat-val" style="color:#FFD700">1</div><div style="font-size:9px;color:var(--grey)">cards</div></div></div>
+        <div class="stat-row"><div class="stat-rank r2">2</div><img class="stat-pflag" src="https://flagcdn.com/w40/sa.png"><div class="stat-info"><div class="stat-pname">Ali Al-Bulayhi</div><div class="stat-pcountry">Saudi Arabia</div><div class="stat-bar"><div class="stat-bar-fill" style="width:50%"></div></div></div><div style="text-align:right"><div class="stat-val" style="color:#FFD700">1</div><div style="font-size:9px;color:var(--grey)">cards</div></div></div>
+      </div>
+      <div class="stats-card">
+        <div class="stats-card-head">🏆 Golden Glove Race</div>
+        <div class="stat-row"><div class="stat-rank r1">1</div><img class="stat-pflag" src="https://flagcdn.com/w40/es.png"><div class="stat-info"><div class="stat-pname">Unai Simón</div><div class="stat-pcountry">Spain — 1 clean sheet · 0 goals conceded</div><div class="stat-bar"><div class="stat-bar-fill" style="width:100%"></div></div></div><div style="text-align:right"><div class="stat-val">1</div><div style="font-size:9px;color:var(--grey)">clean</div></div></div>
+        <div class="stat-row"><div class="stat-rank r2">2</div><img class="stat-pflag" src="https://flagcdn.com/w40/jp.png"><div class="stat-info"><div class="stat-pname">Zion Suzuki</div><div class="stat-pcountry">Japan — 1 clean sheet · 0 goals conceded</div><div class="stat-bar"><div class="stat-bar-fill" style="width:100%"></div></div></div><div style="text-align:right"><div class="stat-val">1</div><div style="font-size:9px;color:var(--grey)">clean</div></div></div>
+        <div class="stat-row"><div class="stat-rank r2">2</div><img class="stat-pflag" src="https://flagcdn.com/w40/no.png"><div class="stat-info"><div class="stat-pname">Ørjan Nyland</div><div class="stat-pcountry">Norway — 1 clean sheet · 0 goals conceded</div><div class="stat-bar"><div class="stat-bar-fill" style="width:100%"></div></div></div><div style="text-align:right"><div class="stat-val">1</div><div style="font-size:9px;color:var(--grey)">clean</div></div></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<!-- ⚽ Corner Ball Animation -->
+<div class="corner-ball">⚽</div>
+
+<script>
+// ── TAB SWITCHER ──
+function showDay(id, btn) {
+  document.querySelectorAll('.day-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── LIVE TICKER ──
+const tickerData = [
+  { home:'JPN', away:'TUN', homeFlag:'jp', awayFlag:'tn', score:'4 – 0', status:'FT', group:'F' },
+  { home:'BEL', away:'IRN', homeFlag:'be', awayFlag:'ir', score:'0 – 0', status:'FT', group:'G' },
+  { home:'EGY', away:'NZL', homeFlag:'eg', awayFlag:'nz', score:'3 – 1', status:'FT', group:'G' },
+  { home:'ESP', away:'KSA', homeFlag:'es', awayFlag:'sa', score:'4 – 0', status:'FT', group:'H' },
+  { home:'URU', away:'CPV', homeFlag:'uy', awayFlag:'cv', score:'1 – 1', status:'FT', group:'H' },
+  { home:'ARG', away:'AUT', homeFlag:'ar', awayFlag:'at', score:'–', status:'13:00 ET', group:'J', live:true },
+  { home:'FRA', away:'IRQ', homeFlag:'fr', awayFlag:'iq', score:'–', status:'17:00 ET', group:'I', live:true },
+  { home:'NOR', away:'SEN', homeFlag:'no', awayFlag:'sn', score:'–', status:'20:00 ET', group:'I', live:true },
+  { home:'JOR', away:'ALG', homeFlag:'jo', awayFlag:'dz', score:'–', status:'23:00 ET', group:'J', live:true },
+];
+
+function buildTicker() {
+  const inner = document.getElementById('tickerInner');
+  // Build items twice for seamless loop
+  const items = [...tickerData, ...tickerData].map(m => {
+    const statusClass = m.live ? 'live' : '';
+    return `<div class="ticker-item">
+      <span style="font-size:8px;color:var(--gold);font-weight:800;letter-spacing:.06em">GRP ${m.group}</span>
+      <img class="t-flag" src="https://flagcdn.com/w40/${m.homeFlag}.png">
+      <span>${m.home}</span>
+      <span class="t-score">${m.score}</span>
+      <span>${m.away}</span>
+      <img class="t-flag" src="https://flagcdn.com/w40/${m.awayFlag}.png">
+      <span class="t-status ${statusClass}">${m.status}</span>
+    </div>`;
+  }).join('');
+  inner.innerHTML = items;
+}
+
+buildTicker();
+
+new Chart(document.getElementById('pc22'), {
+  type: 'bar',
+  data: {
+    labels: ['ARG vs AUT', 'FRA vs IRQ', 'NOR vs SEN', 'JOR vs ALG'],
+    datasets: [
+      { label: 'Home Win', data: [62, 75, 48, 28], backgroundColor: '#C9A84C', borderRadius: 3 },
+      { label: 'Draw',     data: [22, 17, 27, 30], backgroundColor: '#1a2e50', borderRadius: 3 },
+      { label: 'Away Win', data: [16,  8, 25, 42], backgroundColor: '#4d7abf', borderRadius: 3 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#0d2044',
+        borderColor: '#1a2e50',
+        borderWidth: 1,
+        titleColor: '#d0ddf0',
+        bodyColor: '#6b7fa3',
+        callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y}%` }
+      }
+    },
+    scales: {
+      x: {
+        grid: { display: false },
+        ticks: { color: '#6b7fa3', font: { size: 10, family: 'Inter', weight: '600' } },
+        border: { color: '#1a2e50' }
+      },
+      y: {
+        grid: { color: 'rgba(26,46,80,.6)' },
+        ticks: { callback: v => v + '%', color: '#6b7fa3', font: { size: 10 } },
+        border: { display: false },
+        max: 100
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
